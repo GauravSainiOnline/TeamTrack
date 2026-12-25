@@ -130,18 +130,82 @@ ProjectManagment/
 └── README.md
 ```
 
-## 9. Incremental Commit Plan (Real Step-by-Step History)
+## 9. Incremental Commit Plan (55 Real Atomic Commits)
+Every commit represents one genuine, cohesive unit of work (no empty/filler commits, real timestamps).
+
+### Phase 0 — Spec & Repo (2)
 1. `docs: add MVP spec, data model, and 4-day roadmap`
-2. `chore(server): bootstrap express app and mongodb atlas config`
-3. `feat(auth): add user model, jwt auth routes, and middleware`
-4. `feat(projects): add project crud, member management, and rbac`
-5. `feat(tasks): add task crud, status ordering, blockers, and activity log`
-6. `feat(analytics): add contribution metrics and public share link api`
-7. `chore(client): scaffold vite react tailwind app and api helper`
-8. `feat(client-auth): add auth context, login, register, and protected routes`
-9. `feat(client-dashboard): add projects overview and create project modal`
-10. `feat(client-board): add kanban board with drag-and-drop and filters`
-11. `feat(client-drawer): add task detail drawer, comments, and activity feed`
-12. `feat(client-share): add contribution stats and read-only professor view`
-13. `test: add demo seed script and api boundary checks`
-14. `docs: add readme, setup guide, and viva notes`
+2. `docs: expand commit plan to granular atomic milestones`
+
+### Phase 1 — Backend Foundation (6)
+3. `chore(server): init package.json and express dependencies`
+4. `chore(server): add env example and config loader`
+5. `feat(server): add mongodb atlas connection helper`
+6. `feat(server): add centralized ApiError and error middleware`
+7. `feat(server): add zod request validation middleware`
+8. `feat(server): configure express app with health route and cors`
+
+### Phase 2 — Data Models (5)
+9. `feat(models): add User schema with unique email index`
+10. `feat(models): add Project schema with embedded members and share token`
+11. `feat(models): add Task schema with status, position, and blocker fields`
+12. `feat(models): add Comment schema indexed by task`
+13. `feat(models): add ActivityLog schema for immutable audit trail`
+
+### Phase 3 — Auth & Security (5)
+14. `feat(auth): add jwt token helpers and cookie config`
+15. `feat(auth): add auth middleware reading cookie and bearer header`
+16. `feat(auth): add register and login validation schemas`
+17. `feat(auth): implement auth controller and routes`
+18. `feat(server): add activity logger helper service`
+
+### Phase 4 — Projects & RBAC (5)
+19. `feat(projects): add project and member access middleware`
+20. `feat(projects): add project zod validation schemas`
+21. `feat(projects): implement project crud with cascade delete`
+22. `feat(projects): add member add and remove endpoints`
+23. `feat(projects): wire project routes and register in app`
+
+### Phase 5 — Tasks, Comments & Activity (7)
+24. `feat(tasks): add task zod validation schemas`
+25. `feat(tasks): add position rebalancing and task risk helper`
+26. `feat(tasks): implement task list, create, update, and delete`
+27. `feat(tasks): add task move endpoint with status and order persistence`
+28. `feat(tasks): add blocker toggle logging and wire task routes`
+29. `feat(comments): add comment endpoints and activity logging`
+30. `feat(activity): add project activity feed endpoint`
+
+### Phase 6 — Analytics & Public Share Link (4)
+31. `feat(analytics): compute per-member contribution and risk metrics`
+32. `feat(analytics): wire project analytics endpoint`
+33. `feat(share): add owner toggle and regenerate share token endpoint`
+34. `feat(share): add public read-only share summary endpoint`
+
+### Phase 7 — Frontend Scaffold & Core (5)
+35. `chore(client): scaffold vite react javascript app`
+36. `chore(client): configure tailwind css and base theme tokens`
+37. `feat(client): add api client wrapper with auth handling`
+38. `feat(client): add AuthContext and session bootstrap`
+39. `feat(client): add ProtectedRoute, App shell, and router setup`
+
+### Phase 8 — Frontend Auth & Projects UI (5)
+40. `feat(client-ui): add shared Button, Badge, and Modal primitives`
+41. `feat(client-auth): build login page with inline validation`
+42. `feat(client-auth): build register page`
+43. `feat(client-dashboard): build projects overview grid and empty state`
+44. `feat(client-dashboard): add create project modal and member badges`
+
+### Phase 9 — Kanban Board & Task Drawer (6)
+45. `feat(client-board): build project header, tabs, and filter bar`
+46. `feat(client-board): build Kanban column and task card components`
+47. `feat(client-board): integrate drag-and-drop move persistence`
+48. `feat(client-board): add create task modal`
+49. `feat(client-drawer): build task detail drawer with edit and blocker toggle`
+50. `feat(client-drawer): add comments thread and project activity panel`
+
+### Phase 10 — Contribution, Share, Tests & Docs (5)
+51. `feat(client-analytics): build contribution breakdown and risk dashboard`
+52. `feat(client-share): build share settings modal and public /share/:token page`
+53. `chore(seed): add realistic student project seed script`
+54. `test(api): add smoke and auth-boundary verification script`
+55. `docs: add README, setup guide, deployment notes, and viva talking points`
