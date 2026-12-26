@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import { Router } from 'express';
 import { Project } from '../models/Project.js';
 import { User } from '../models/User.js';
@@ -188,6 +189,44 @@ router.delete(
 
       await req.project.populate('members.userId', 'name email');
       res.json({ project: req.project });
+    } catch (err) {
+      next(err);
+    }
+  }
+);
+
+// Enable, disable, or regenerate the read-only professor share link (owner only)
+router.patch(
+  '/:projectId/share',
+  requireProjectMember,
+  requireProjectOwner,
+  async (req, res, next) => {
+    try {
+      const { enabled, regenerate } = req.body;
+
+      if (regenerate || (!req.project.shareToken && enabled)) {
+        req.project.shareToken = crypto.randomBytes(16).toString('hex');
+      }
+
+      if (enabled !== undefined) {
+        req.project.shareEnabled = Boolean(enabled);
+      }
+
+      await req.project.save();
+
+      await logActivity({
+        projectId: req.project._id,
+        actorId: req.user._id,
+        action: 'share_updated',
+        summary: req.project.shareEnabled
+          ? `${req.user.name} enabled the read-only share link`
+          : `${req.user.name} disabled the read-only share link`,
+      });
+
+      res.json({
+        shareEnabled: req.project.shareEnabled,
+        shareToken: req.project.shareToken || null,
+      });
     } catch (err) {
       next(err);
     }
