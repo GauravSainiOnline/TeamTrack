@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { Project } from '../models/Project.js';
+import { User } from '../models/User.js';
 import { Task } from '../models/Task.js';
 import { Comment } from '../models/Comment.js';
 import { ActivityLog } from '../models/ActivityLog.js';
@@ -106,5 +107,91 @@ router.delete('/:projectId', requireProjectMember, requireProjectOwner, async (r
     next(err);
   }
 });
+
+// Add a member by email (owner only)
+router.post(
+  '/:projectId/members',
+  requireProjectMember,
+  requireProjectOwner,
+  async (req, res, next) => {
+    try {
+      const { email } = req.body;
+      if (!email || !email.trim()) {
+        return next(createError(400, 'Member email is required'));
+      }
+
+      const user = await User.findOne({ email: email.trim().toLowerCase() }).select('name email');
+      if (!user) {
+        return next(createError(404, 'No registered user found with that email'));
+      }
+
+      const alreadyMember = req.project.members.some(
+        (m) => m.userId.toString() === user._id.toString()
+      );
+      if (alreadyMember) {
+        return next(createError(409, 'User is already in this project'));
+      }
+
+      req.project.members.push({ userId: user._id, role: 'member' });
+      await req.project.save();
+
+      await logActivity({
+        projectId: req.project._id,
+        actorId: req.user._id,
+        action: 'member_added',
+        summary: `${req.user.name} added ${user.name} to the project`,
+      });
+
+      await req.project.populate('members.userId', 'name email');
+      res.status(201).json({ project: req.project });
+    } catch (err) {
+      next(err);
+    }
+  }
+);
+
+// Remove a member (owner only, cannot remove owner)
+router.delete(
+  '/:projectId/members/:userId',
+  requireProjectMember,
+  requireProjectOwner,
+  async (req, res, next) => {
+    try {
+      const { userId } = req.params;
+
+      if (userId === req.project.ownerId.toString()) {
+        return next(createError(400, 'Cannot remove the project owner'));
+      }
+
+      const exists = req.project.members.some((m) => m.userId.toString() === userId);
+      if (!exists) {
+        return next(createError(404, 'Member not found in this project'));
+      }
+
+      req.project.members = req.project.members.filter(
+        (m) => m.userId.toString() !== userId
+      );
+      await req.project.save();
+
+      // Unassign removed member's tasks so they aren't left pointing at a non-member
+      await Task.updateMany(
+        { projectId: req.project._id, assigneeId: userId },
+        { assigneeId: null }
+      );
+
+      await logActivity({
+        projectId: req.project._id,
+        actorId: req.user._id,
+        action: 'member_removed',
+        summary: `${req.user.name} removed a member from the project`,
+      });
+
+      await req.project.populate('members.userId', 'name email');
+      res.json({ project: req.project });
+    } catch (err) {
+      next(err);
+    }
+  }
+);
 
 export default router;
