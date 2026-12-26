@@ -162,6 +162,59 @@ router.patch('/:taskId', async (req, res, next) => {
   }
 });
 
+// Move a task across columns and/or change its position
+router.patch('/:taskId/move', async (req, res, next) => {
+  try {
+    const { taskId } = req.params;
+    const { status, position } = req.body;
+    const validStatuses = ['todo', 'in_progress', 'review', 'done'];
+
+    if (!mongoose.isValidObjectId(taskId)) {
+      return next(createError(400, 'Invalid task id'));
+    }
+
+    if (!validStatuses.includes(status)) {
+      return next(createError(400, 'Invalid status'));
+    }
+
+    const task = await Task.findOne({ _id: taskId, projectId: req.project._id });
+    if (!task) {
+      return next(createError(404, 'Task not found'));
+    }
+
+    const oldStatus = task.status;
+    task.status = status;
+
+    if (typeof position === 'number' && Number.isFinite(position)) {
+      task.position = position;
+    }
+
+    if (status === 'done' && oldStatus !== 'done') {
+      task.completedAt = new Date();
+    } else if (status !== 'done' && oldStatus === 'done') {
+      task.completedAt = null;
+    }
+
+    await task.save();
+
+    if (oldStatus !== status) {
+      await logActivity({
+        projectId: req.project._id,
+        taskId: task._id,
+        actorId: req.user._id,
+        action: 'task_moved',
+        summary: `${req.user.name} moved "${task.title}" from ${oldStatus.replace('_', ' ')} to ${status.replace('_', ' ')}`,
+      });
+    }
+
+    await task.populate('assigneeId', 'name email');
+    await task.populate('createdBy', 'name email');
+    res.json({ task });
+  } catch (err) {
+    next(err);
+  }
+});
+
 // Delete a task (owner or task creator)
 router.delete('/:taskId', async (req, res, next) => {
   try {
