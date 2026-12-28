@@ -5,7 +5,7 @@ import { createError } from './errorHandler.js';
 
 export const cookieOptions = {
   httpOnly: true,
-  sameSite: 'lax',
+  sameSite: env.isProd ? 'none' : 'lax',
   secure: env.isProd,
   maxAge: 7 * 24 * 60 * 60 * 1000,
 };
